@@ -1,0 +1,1605 @@
+﻿<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>นวัตกรรมการเรียนรู้ | วิทยาการคำนวณ ม.4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --bg-soft: #eef3ff;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --primary-soft: #e0e7ff;
+      --secondary: #06b6d4;
+      --success: #10b981;
+      --success-soft: #d1fae5;
+      --warning: #f59e0b;
+      --warning-soft: #fef3c7;
+      --danger: #ef4444;
+      --danger-soft: #fee2e2;
+      --shadow: 0 10px 30px rgba(79, 70, 229, 0.08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(180deg, #eef2ff 0%, var(--bg) 220px);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    img { max-width: 100%; display: block; }
+    button, input, select, textarea { font: inherit; }
+    a { color: var(--primary); }
+    .hidden { display: none !important; }
+    .container { width: min(1200px, calc(100% - 32px)); margin: 0 auto; }
+
+    /* Auth */
+    .auth-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at top left, rgba(79,70,229,.18), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(6,182,212,.16), transparent 30%),
+        linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
+    }
+    .auth-card {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 28px;
+      box-shadow: 0 20px 60px rgba(79,70,229,.12);
+      overflow: hidden;
+    }
+    .auth-hero {
+      padding: 48px 40px;
+      background: linear-gradient(145deg, var(--primary) 0%, #6366f1 55%, #22d3ee 140%);
+      color: #fff;
+      position: relative;
+    }
+    .auth-hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -60px -60px auto;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.12);
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.16); font-size: .92rem; font-weight: 600;
+    }
+    .auth-hero h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.25; margin: 18px 0 12px; }
+    .auth-hero p { margin: 0 0 24px; color: rgba(255,255,255,.92); font-size: 1.02rem; }
+    .hero-points { display: grid; gap: 12px; margin-top: 28px; }
+    .hero-point { display: flex; gap: 12px; align-items: flex-start; }
+    .hero-icon {
+      width: 38px; height: 38px; border-radius: 12px; flex: 0 0 38px;
+      display: grid; place-items: center; background: rgba(255,255,255,.18); font-size: 1.1rem;
+    }
+    .hero-point strong { display: block; font-size: 1rem; }
+    .hero-point span { font-size: .95rem; color: rgba(255,255,255,.88); }
+    .auth-form-wrap { padding: 40px; }
+    .auth-form-wrap h2 { margin: 0; font-size: 1.7rem; }
+    .auth-form-wrap .sub { color: var(--muted); margin: 6px 0 24px; }
+
+    /* Form */
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: .96rem; }
+    .input, select.input, textarea.input {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid #dbe3ee; background: #fff; color: var(--text);
+      transition: .2s border, .2s box-shadow;
+    }
+    .input:focus, textarea.input:focus, select.input:focus {
+      outline: none; border-color: #a5b4fc; box-shadow: 0 0 0 4px rgba(79,70,229,.12);
+    }
+    textarea.input { min-height: 110px; resize: vertical; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 18px; border-radius: 12px; border: 1px solid transparent;
+      font-weight: 700; cursor: pointer; transition: .2s transform, .2s box-shadow, .2s background;
+      text-decoration: none; font-size: .98rem;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 8px 20px rgba(79,70,229,.25); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--primary); border-color: #c7d2fe; }
+    .btn-outline:hover { background: var(--primary-soft); }
+    .btn-soft { background: var(--bg-soft); color: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger-soft); color: #b91c1c; }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 8px 12px; font-size: .9rem; border-radius: 10px; }
+    .helper { font-size: .88rem; color: var(--muted); margin-top: 10px; }
+    .error-msg { color: #b91c1c; background: var(--danger-soft); padding: 10px 12px; border-radius: 10px; font-size: .92rem; margin-bottom: 14px; display: none; }
+    .error-msg.show { display: block; }
+
+    /* App shell */
+    .app { min-height: 100vh; }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(229,231,235,.8);
+    }
+    .topbar-inner {
+      width: min(1240px, calc(100% - 32px)); margin: 0 auto;
+      display: flex; align-items: center; gap: 16px; padding: 14px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 14px; flex: 0 0 42px;
+      background: linear-gradient(135deg, var(--primary), #22d3ee);
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 1.1rem;
+    }
+    .brand-title { font-weight: 800; font-size: 1.05rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: .84rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav { display: flex; gap: 6px; flex: 1; justify-content: center; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 9px 12px; border-radius: 10px; border: none; background: transparent;
+      color: #4b5563; font-weight: 700; cursor: pointer; font-size: .93rem;
+    }
+    .nav-btn:hover { background: #f3f4f6; color: var(--primary); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary-dark); }
+    .user-area { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .user-chip {
+      padding: 7px 12px; background: #f8fafc; border: 1px solid var(--line);
+      border-radius: 999px; font-size: .88rem; color: #374151; max-width: 220px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .menu-toggle { display: none; border: 1px solid var(--line); background: #fff; padding: 8px 11px; border-radius: 10px; font-size: 1.2rem; cursor: pointer; }
+
+    .main { padding: 28px 0 48px; }
+    .page { display: none; animation: fade .25s ease; }
+    .page.active { display: block; }
+    @keyframes fade { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .page-head { margin-bottom: 22px; }
+    .page-head h2 { margin: 0 0 4px; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.3; }
+    .page-head p { margin: 0; color: var(--muted); }
+
+    .card {
+      background: var(--card); border: 1px solid rgba(229,231,235,.7);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .card-body { padding: 24px; }
+    .card-title { margin: 0 0 4px; font-size: 1.2rem; }
+    .card-sub { margin: 0 0 18px; color: var(--muted); font-size: .95rem; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat { padding: 20px; }
+    .stat-label { color: var(--muted); font-size: .9rem; font-weight: 600; }
+    .stat-value { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin: 4px 0; color: var(--primary-dark); }
+    .stat-meta { font-size: .85rem; color: var(--muted); }
+    .progress-bar { height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 999px; transition: width .4s; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .mb-20 { margin-bottom: 20px; }
+    .mb-24 { margin-bottom: 24px; }
+    .mt-16 { margin-top: 16px; }
+    .flex { display: flex; }
+    .flex-between { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .gap-8 { gap: 8px; }
+    .gap-12 { gap: 12px; }
+    .wrap { flex-wrap: wrap; }
+    .text-muted { color: var(--muted); }
+    .text-success { color: #059669; }
+    .text-danger { color: #dc2626; }
+    .tag {
+      display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+      font-size: .82rem; font-weight: 700; background: var(--primary-soft); color: var(--primary-dark);
+    }
+    .tag.success { background: var(--success-soft); color: #065f46; }
+    .tag.warn { background: var(--warning-soft); color: #92400e; }
+    .tag.gray { background: #f3f4f6; color: #4b5563; }
+
+    /* Lessons */
+    .lesson-layout { display: grid; grid-template-columns: 290px 1fr; gap: 20px; }
+    .lesson-list { padding: 16px; position: sticky; top: 88px; }
+    .lesson-item {
+      width: 100%; text-align: left; padding: 14px; border-radius: 14px; border: 1px solid transparent;
+      background: #fff; cursor: pointer; margin-bottom: 8px;
+    }
+    .lesson-item:hover { background: #f8fafc; border-color: var(--line); }
+    .lesson-item.active { background: var(--primary-soft); border-color: #c7d2fe; }
+    .lesson-item small { display: block; color: var(--muted); font-size: .82rem; font-weight: 700; }
+    .lesson-item strong { display: block; font-size: .98rem; line-height: 1.4; margin: 2px 0; }
+    .lesson-item span { font-size: .84rem; color: #4b5563; }
+    .lesson-content { padding: 28px; }
+    .lesson-content h3 { margin-top: 0; font-size: 1.55rem; line-height: 1.35; }
+    .lesson-content h4 { margin: 22px 0 10px; font-size: 1.1rem; color: var(--primary-dark); }
+    .lesson-content ul, .lesson-content ol { padding-left: 22px; margin: 8px 0 16px; }
+    .lesson-content li { margin-bottom: 6px; }
+    .info-box {
+      padding: 16px 18px; border-radius: 14px; margin: 16px 0;
+      background: #f8fafc; border: 1px solid #e5e7eb;
+    }
+    .info-box.primary { background: #eef2ff; border-color: #c7d2fe; }
+    .info-box.success { background: #ecfdf5; border-color: #a7f3d0; }
+    .info-box.warn { background: #fffbeb; border-color: #fde68a; }
+    .info-box strong { display: block; margin-bottom: 4px; }
+    .lesson-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+
+    /* Game */
+    .game-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .pill {
+      padding: 10px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--line);
+      font-weight: 700; font-size: .94rem;
+    }
+    .pill span { color: var(--primary-dark); }
+    .match-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .match-card {
+      min-height: 92px; padding: 12px; border-radius: 14px; border: 2px solid #dbe3ee;
+      background: #fff; cursor: pointer; font-weight: 700; font-size: .95rem; line-height: 1.4;
+      color: #374151; transition: .2s; text-align: center;
+    }
+    .match-card:hover:not(:disabled) { border-color: #a5b4fc; background: #f8fafc; }
+    .match-card.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+    .match-card.matched { border-color: #6ee7b7; background: var(--success-soft); color: #065f46; cursor: default; }
+    .match-card.wrong { border-color: #fca5a5; background: var(--danger-soft); }
+    .match-card:disabled { opacity: .95; }
+
+    /* Quiz */
+    .quiz-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .question { padding: 18px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 14px; background: #fff; }
+    .question h4 { margin: 0 0 12px; font-size: 1.02rem; line-height: 1.55; }
+    .options { display: grid; gap: 8px; }
+    .option {
+      display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #e5e7eb; cursor: pointer;
+    }
+    .option:hover { background: #f8fafc; }
+    .option input { margin-top: 4px; accent-color: var(--primary); }
+    .option.correct { background: var(--success-soft); border-color: #6ee7b7; }
+    .option.incorrect { background: var(--danger-soft); border-color: #fca5a5; }
+    .answer-note { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: .92rem; display: none; }
+    .answer-note.show { display: block; }
+    .answer-note.ok { background: var(--success-soft); color: #065f46; }
+    .answer-note.no { background: var(--danger-soft); color: #991b1b; }
+    .result-box {
+      padding: 20px; border-radius: 16px; margin-top: 18px; border: 1px solid var(--line); background: #f8fafc;
+    }
+    .result-box.pass { background: #ecfdf5; border-color: #a7f3d0; }
+    .result-box.fail { background: #fef2f2; border-color: #fecaca; }
+    .score-big { font-size: 2rem; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+
+    /* Evaluation */
+    .likert { display: grid; gap: 12px; }
+    .likert-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;
+      padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff;
+    }
+    .likert-row p { margin: 0; font-weight: 600; }
+    .scale { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .scale label {
+      width: 42px; height: 42px; border-radius: 10px; border: 1px solid #d1d5db;
+      display: grid; place-items: center; cursor: pointer; font-weight: 700; color: #4b5563;
+    }
+    .scale input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .scale input:checked + span, .scale label:has(input:checked) {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .scale label span { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 10px; }
+
+    /* Table */
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; background: #fff; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #edf2f7; font-size: .94rem; vertical-align: top; }
+    th { background: #f8fafc; font-size: .85rem; color: #475569; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Certificate */
+    .cert-preview {
+      background: linear-gradient(180deg, #fff, #f8fafc); border: 1px solid #dbeafe; border-radius: 20px;
+      padding: 28px; text-align: center; position: relative; overflow: hidden;
+    }
+    .cert-preview::before {
+      content: ""; position: absolute; inset: 12px; border: 2px solid #c7d2fe; border-radius: 14px; pointer-events: none;
+    }
+    .cert-badge { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 12px; background: linear-gradient(135deg, var(--primary), #22d3ee); color: #fff; display: grid; place-items: center; font-size: 2rem; }
+    .cert-preview h3 { margin: 0; font-size: 1.5rem; color: var(--primary-dark); }
+    .cert-name { font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 800; margin: 14px 0; color: #111827; }
+    .cert-meta { color: #374151; margin: 4px 0; }
+    .cert-id { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 999px; background: #eef2ff; color: var(--primary-dark); font-weight: 700; font-size: .9rem; }
+    .empty-state { padding: 28px; text-align: center; color: var(--muted); background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 14px; }
+
+    .footer { padding: 24px 16px 40px; text-align: center; color: var(--muted); font-size: .9rem; }
+
+    @media (max-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .lesson-layout { grid-template-columns: 1fr; }
+      .lesson-list { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .lesson-item { margin: 0; }
+    }
+    @media (max-width: 860px) {
+      .auth-card { grid-template-columns: 1fr; }
+      .auth-hero { padding: 32px 24px; }
+      .auth-form-wrap { padding: 28px 24px; }
+      .menu-toggle { display: inline-flex; margin-left: auto; }
+      .topbar-inner { flex-wrap: wrap; }
+      .nav {
+        display: none; width: 100%; flex-direction: column; align-items: stretch;
+        background: #fff; border: 1px solid var(--line); padding: 8px; border-radius: 14px;
+      }
+      .nav.open { display: flex; }
+      .nav-btn { text-align: left; }
+      .user-area { width: 100%; margin-left: 0; justify-content: space-between; }
+      .user-chip { max-width: none; flex: 1; }
+      .grid-2, .grid-3, .form-grid { grid-template-columns: 1fr; }
+      .match-grid { grid-template-columns: repeat(2, 1fr); }
+      .likert-row { grid-template-columns: 1fr; }
+      .scale { justify-content: flex-start; }
+    }
+    @media (max-width: 560px) {
+      .container, .topbar-inner { width: min(100% - 24px, 1240px); }
+      .card-body, .lesson-content { padding: 18px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .stat { padding: 16px; }
+      .stat-value { font-size: 1.45rem; }
+      .lesson-list { grid-template-columns: 1fr; }
+      .match-grid { grid-template-columns: 1fr 1fr; }
+      .match-card { min-height: 82px; font-size: .88rem; padding: 10px; }
+      .btn { width: 100%; }
+      .flex-between .btn, .user-area .btn, .lesson-nav .btn, .game-stats .btn { width: auto; }
+      .lesson-nav { flex-direction: column; }
+      .lesson-nav .btn { width: 100%; }
+    }
+    @media print {
+      .topbar, .footer, .no-print { display: none !important; }
+      .page { display: block !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <section id="authSection" class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-hero">
+        <div class="eyebrow">นวัตกรรมการเรียนรู้ดิจิทัล</div>
+        <h1>รายวิชาเทคโนโลยี<br>วิทยาการคำนวณ ม.4</h1>
+        <p>เรียนรู้แนวคิดเชิงคำนวณ ฝึกแก้ปัญหา และพัฒนาโครงงานผ่านบทเรียน มินิเกม แบบทดสอบ และเกียรติบัตรดิจิทัลในที่เดียว</p>
+        <div class="hero-points">
+          <div class="hero-point">
+            <div class="hero-icon">📘</div>
+            <div><strong>บทเรียนเข้าใจง่าย</strong><span>สรุปเนื้อหาสำคัญพร้อมตัวอย่างในแต่ละบท</span></div>
+          </div>
+          <div class="hero-point">
+            <div class="hero-icon">🎮</div>
+            <div><strong>เรียนรู้ผ่านกิจกรรม</strong><span>เกมโต้ตอบและแบบทดสอบตรวจคะแนนอัตโนมัติ</span></div>
+          </div>
+          <div class="hero-point">
+            <div class="hero-icon">🏅</div>
+            <div><strong>รับเกียรติบัตร</strong><span>ผ่านเกณฑ์แล้วดาวน์โหลดเกียรติบัตร PDF ได้ทันที</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="auth-form-wrap">
+        <h2>ลงชื่อเข้าใช้งาน</h2>
+        <p class="sub">กรอกข้อมูลเพื่อเริ่มเรียนและบันทึกความก้าวหน้าของคุณ</p>
+        <div id="authError" class="error-msg"></div>
+        <form id="loginForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="firstName">ชื่อ</label>
+              <input class="input" id="firstName" required placeholder="เช่น สมชาย">
+            </div>
+            <div class="field">
+              <label for="lastName">นามสกุล</label>
+              <input class="input" id="lastName" required placeholder="เช่น ใจดี">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="studentId">เลขที่ / รหัส</label>
+              <input class="input" id="studentId" required placeholder="เช่น 12 หรือ 65001">
+            </div>
+            <div class="field">
+              <label for="classroom">ห้องเรียน / หน่วยงาน</label>
+              <input class="input" id="classroom" required placeholder="เช่น ม.4/1">
+            </div>
+          </div>
+          <div class="field">
+            <label for="role">บทบาทการใช้งาน</label>
+            <select class="input" id="role">
+              <option value="student">ผู้เรียน</option>
+              <option value="teacher">ผู้ดูแล / ผู้สอน</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ / ลงทะเบียน</button>
+          <div class="helper">ข้อมูลจะบันทึกลงในเครื่องนี้ (LocalStorage) และสามารถเชื่อมต่อ Google Sheets ผ่าน Apps Script ได้</div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <div id="appSection" class="app hidden">
+    <header class="topbar no-print">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">CT</div>
+          <div style="min-width:0">
+            <div class="brand-title">นวัตกรรมการเรียนรู้ วิทยาการคำนวณ ม.4</div>
+            <div class="brand-sub">ครูผู้สอน นายวิชิต ชวนอยู่</div>
+          </div>
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-label="เมนู">☰</button>
+        <nav class="nav" id="mainNav">
+          <button class="nav-btn active" data-page="dashboard">หน้าหลัก</button>
+          <button class="nav-btn" data-page="lessons">บทเรียน</button>
+          <button class="nav-btn" data-page="game">เกมการเรียนรู้</button>
+          <button class="nav-btn" data-page="quiz">แบบทดสอบ</button>
+          <button class="nav-btn" data-page="evaluation">แบบประเมิน</button>
+          <button class="nav-btn" data-page="certificate">เกียรติบัตร/รายงาน</button>
+        </nav>
+        <div class="user-area">
+          <div class="user-chip" id="userChip"></div>
+          <button class="btn btn-outline btn-sm" id="logoutBtn">ออกจากระบบ</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="container">
+        <!-- Dashboard -->
+        <section class="page active" id="page-dashboard">
+          <div class="page-head">
+            <h2 id="welcomeTitle">ยินดีต้อนรับ</h2>
+            <p>ติดตามความก้าวหน้า เรียนบทเรียน ทำกิจกรรม และรับเกียรติบัตรเมื่อผ่านเกณฑ์</p>
+          </div>
+          <div class="stats-grid">
+            <div class="card stat">
+              <div class="stat-label">ความคืบหน้าบทเรียน</div>
+              <div class="stat-value" id="statLesson">0%</div>
+              <div class="progress-bar"><div class="progress-fill" id="lessonProgressBar" style="width:0%"></div></div>
+              <div class="stat-meta" id="statLessonMeta">อ่านแล้ว 0/3 บท</div>
+            </div>
+            <div class="card stat">
+              <div class="stat-label">คะแนนก่อนเรียน</div>
+              <div class="stat-value" id="statPre">-</div>
+              <div class="stat-meta">แบบทดสอบก่อนเรียน</div>
+            </div>
+            <div class="card stat">
+              <div class="stat-label">คะแนนหลังเรียน</div>
+              <div class="stat-value" id="statPost">-</div>
+              <div class="stat-meta">เกณฑ์ผ่าน 70%</div>
+            </div>
+            <div class="card stat">
+              <div class="stat-label">สถานะเกียรติบัตร</div>
+              <div class="stat-value" id="statCert" style="font-size:1.35rem">ยังไม่ผ่านเกณฑ์</div>
+              <div class="stat-meta" id="statCertMeta">ทำแบบทดสอบหลังเรียนให้ผ่าน</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card card-body">
+              <h3 class="card-title">เส้นทางการเรียนรู้</h3>
+              <p class="card-sub">ทำตามขั้นตอนเพื่อเรียนรู้ครบถ้วนและรับเกียรติบัตร</p>
+              <div id="journeyList" class="journey"></div>
+            </div>
+            <div class="card card-body">
+              <h3 class="card-title">ข้อมูลรายวิชา</h3>
+              <p class="card-sub">วิทยาการคำนวณ มัธยมศึกษาปีที่ 4</p>
+              <div class="info-box primary">
+                <strong>รายวิชา</strong>
+                เทคโนโลยี (วิทยาการคำนวณ) ม.4
+              </div>
+              <div class="info-box">
+                <strong>ครูผู้สอน</strong>
+                นายวิชิต ชวนอยู่
+              </div>
+              <div class="info-box success">
+                <strong>เป้าหมายการเรียนรู้</strong>
+                ใช้แนวคิดเชิงคำนวณ วิเคราะห์ปัญหา ออกแบบขั้นตอนวิธี และพัฒนาโครงงานเพื่อแก้ปัญหาในชีวิตจริง
+              </div>
+              <div class="flex gap-8 wrap mt-16 no-print">
+                <button class="btn btn-primary" onclick="navigateTo('lessons')">เริ่มเรียนบทเรียน</button>
+                <button class="btn btn-outline" onclick="navigateTo('quiz')">ทำแบบทดสอบ</button>
+              </div>
+            </div>
+          </div>
+        </section>        <!-- Lessons -->
+        <section class="page" id="page-lessons">
+          <div class="page-head">
+            <h2>บทเรียนออนไลน์</h2>
+            <p>รายวิชาเทคโนโลยี (วิทยาการคำนวณ) ม.4 — ครูผู้สอน นายวิชิต ชวนอยู่</p>
+          </div>
+          <div class="lesson-layout">
+            <aside class="card lesson-list" id="lessonList"></aside>
+            <article class="card lesson-content" id="lessonContent"></article>
+          </div>
+        </section>
+
+        <!-- Game -->
+        <section class="page" id="page-game">
+          <div class="page-head">
+            <h2>เกมการเรียนรู้</h2>
+            <p>มินิเกมจับคู่คำศัพท์วิทยาการคำนวณ ฝึกความจำและความเข้าใจ พร้อมนับคะแนนและเฉลย</p>
+          </div>
+          <div class="grid-2">
+            <div class="card card-body">
+              <div class="flex-between mb-20">
+                <div>
+                  <h3 class="card-title">เกมจับคู่คำศัพท์</h3>
+                  <p class="card-sub" style="margin-bottom:0">จับคู่คำศัพท์กับความหมายให้ถูกต้องก่อนเวลาหมด</p>
+                </div>
+                <button class="btn btn-primary btn-sm" id="startGameBtn">เริ่มเกมใหม่</button>
+              </div>
+              <div class="game-stats">
+                <div class="pill">เวลา: <span id="gameTime">60</span> วินาที</div>
+                <div class="pill">คะแนน: <span id="gameScore">0</span></div>
+                <div class="pill">จับคู่ได้: <span id="gameMatched">0</span>/6</div>
+              </div>
+              <div id="matchGrid" class="match-grid"></div>
+              <div id="gameMessage" class="result-box hidden"></div>
+            </div>
+            <div class="card card-body">
+              <h3 class="card-title">เฉลยคำศัพท์</h3>
+              <p class="card-sub">ตรวจสอบความหมายหลังเล่นเกมเพื่อทบทวนความเข้าใจ</p>
+              <div id="gameGlossary"></div>
+              <div class="info-box warn mt-16">
+                <strong>เคล็ดลับ</strong>
+                อ่านคำศัพท์ให้เข้าใจความหมาย ไม่ใช่ท่องจำอย่างเดียว จะช่วยให้ทำแบบทดสอบและพัฒนาโครงงานได้ดีขึ้น
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quiz -->
+        <section class="page" id="page-quiz">
+          <div class="page-head">
+            <h2>แบบทดสอบก่อนเรียน - หลังเรียน</h2>
+            <p>ทำแบบทดสอบปรนัย ระบบตรวจคะแนนอัตโนมัติและแสดงเกณฑ์ผ่าน</p>
+          </div>
+          <div class="grid-2">
+            <div class="card card-body">
+              <div class="flex-between mb-20">
+                <div>
+                  <h3 class="card-title">แบบทดสอบก่อนเรียน</h3>
+                  <p class="card-sub" style="margin-bottom:0">วัดความรู้พื้นฐานก่อนเริ่มบทเรียน</p>
+                </div>
+                <span class="tag gray">10 ข้อ</span>
+              </div>
+              <div id="preQuizForm"></div>
+              <div class="flex gap-8 wrap mt-16 no-print">
+                <button class="btn btn-primary" id="submitPreQuiz">ส่งคำตอบก่อนเรียน</button>
+                <button class="btn btn-outline" id="resetPreQuiz">ล้างคำตอบ</button>
+              </div>
+              <div id="preQuizResult" class="result-box hidden"></div>
+            </div>
+            <div class="card card-body">
+              <div class="flex-between mb-20">
+                <div>
+                  <h3 class="card-title">แบบทดสอบหลังเรียน</h3>
+                  <p class="card-sub" style="margin-bottom:0">วัดความรู้หลังเรียน เกณฑ์ผ่าน 70%</p>
+                </div>
+                <span class="tag">เกณฑ์ผ่าน 7/10</span>
+              </div>
+              <div id="postQuizForm"></div>
+              <div class="flex gap-8 wrap mt-16 no-print">
+                <button class="btn btn-primary" id="submitPostQuiz">ส่งคำตอบหลังเรียน</button>
+                <button class="btn btn-outline" id="resetPostQuiz">ล้างคำตอบ</button>
+              </div>
+              <div id="postQuizResult" class="result-box hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Evaluation -->
+        <section class="page" id="page-evaluation">
+          <div class="page-head">
+            <h2>แบบประเมินนวัตกรรม</h2>
+            <p>ประเมินความพึงพอใจและความเหมาะสมของนวัตกรรมการเรียนรู้ (มาตราส่วนประมาณค่า 5 ระดับ)</p>
+          </div>
+          <div class="card card-body">
+            <form id="evaluationForm">
+              <div class="info-box primary mb-20">
+                <strong>คำชี้แจง</strong>
+                กรุณาให้คะแนน 1-5 โดย 1 = น้อยที่สุด, 2 = น้อย, 3 = ปานกลาง, 4 = มาก, 5 = มากที่สุด
+              </div>
+              <div id="likertContainer" class="likert"></div>
+              <div class="field mt-16">
+                <label for="suggestion">ข้อเสนอแนะเพิ่มเติม</label>
+                <textarea class="input" id="suggestion" placeholder="พิมพ์ข้อเสนอแนะหรือความคิดเห็นเพิ่มเติม..."></textarea>
+              </div>
+              <div class="flex gap-8 wrap mt-16 no-print">
+                <button type="submit" class="btn btn-primary">ส่งแบบประเมิน</button>
+                <button type="button" class="btn btn-outline" id="resetEvalBtn">ล้างแบบประเมิน</button>
+              </div>
+              <div id="evalResult" class="result-box hidden"></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Certificate / Report -->
+        <section class="page" id="page-certificate">
+          <div class="page-head">
+            <h2>เกียรติบัตรและรายงานผล</h2>
+            <p>ดาวน์โหลดเกียรติบัตรเมื่อผ่านเกณฑ์ และดูรายงานสรุปสำหรับผู้ดูแล/ผู้สอน</p>
+          </div>
+          <div class="grid-2 mb-24">
+            <div class="card card-body">
+              <h3 class="card-title">เกียรติบัตรออนไลน์</h3>
+              <p class="card-sub">ออกอัตโนมัติเมื่อคะแนนหลังเรียนผ่านเกณฑ์ 70% และส่งแบบประเมิน</p>
+              <div id="certificateArea"></div>
+              <div class="flex gap-8 wrap mt-16 no-print">
+                <button class="btn btn-primary" id="downloadCertBtn">ดาวน์โหลดเกียรติบัตร PDF</button>
+              </div>
+            </div>
+            <div class="card card-body">
+              <h3 class="card-title">สรุปผลของฉัน</h3>
+              <p class="card-sub">ข้อมูลการเรียนรู้และผลการประเมินของผู้ใช้งานปัจจุบัน</p>
+              <div id="mySummary"></div>
+            </div>
+          </div>
+
+          <div class="card card-body" id="adminReportCard">
+            <div class="flex-between mb-20">
+              <div>
+                <h3 class="card-title">รายงานสำหรับผู้ดูแล / ผู้สอน</h3>
+                <p class="card-sub" style="margin-bottom:0">ดูรายชื่อ คะแนน ผลประเมิน และส่งออกข้อมูล</p>
+              </div>
+              <div class="flex gap-8 wrap no-print">
+                <button class="btn btn-outline btn-sm" id="exportCsvBtn">ส่งออก CSV</button>
+                <button class="btn btn-outline btn-sm" id="exportXlsxBtn">ส่งออก Excel</button>
+                <button class="btn btn-primary btn-sm" id="exportPdfBtn">ส่งออก PDF</button>
+              </div>
+            </div>
+            <div id="adminTableWrap"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer no-print">
+      นวัตกรรมการเรียนรู้ รายวิชาเทคโนโลยี (วิทยาการคำนวณ) ม.4 | ครูผู้สอน นายวิชิต ชวนอยู่
+    </footer>
+  </div>  <script>
+    // ==================== CONFIG ====================
+    const CONFIG = {
+      APP_KEY: 'ct_m4_app_v1',
+      PASS_PERCENT: 70,
+      GAS_URL: '',      // ใส่ URL ของ Google Apps Script Web App หากต้องการบันทึกลง Google Sheets
+      ADMIN_TOKEN: '',  // รหัสผู้ดูแล (ถ้าตั้งค่า ADMIN_TOKEN ใน Script Properties)
+      GAS_SYNC_STATUS: false
+    };
+
+    // ==================== DATA ====================
+    const LESSONS = [
+      {
+        id: 1,
+        title: 'แนวคิดเชิงคำนวณ',
+        subtitle: 'Computational Thinking',
+        summary: 'แยกส่วนประกอบ การหารูปแบบ การคิดเชิงนามธรรม และอัลกอริทึม',
+        content: `
+          <span class="tag">บทที่ 1</span>
+          <h3>แนวคิดเชิงคำนวณ (Computational Thinking)</h3>
+          <p>แนวคิดเชิงคำนวณคือกระบวนการคิดอย่างเป็นระบบเพื่อแก้ปัญหา โดยสามารถนำไปใช้ได้ทั้งในวิทยาการคอมพิวเตอร์และชีวิตประจำวัน</p>
+          <div class="info-box primary"><strong>เป้าหมายการเรียนรู้</strong>เข้าใจองค์ประกอบของแนวคิดเชิงคำนวณและนำไปใช้วิเคราะห์ปัญหาได้</div>
+          <h4>1) การแยกส่วนประกอบและการย่อยปัญหา (Decomposition)</h4>
+          <p>คือการแบ่งปัญหาใหญ่ให้เป็นปัญหาย่อยที่จัดการได้ง่ายขึ้น ทำให้เห็นงานแต่ละส่วนชัดเจนและแก้ไขทีละส่วนได้</p>
+          <ul>
+            <li>ตัวอย่าง: การจัดงานกีฬาสี แยกเป็นงานสถานที่ งบประมาณ กำหนดการ และประชาสัมพันธ์</li>
+            <li>ประโยชน์: ลดความซับซ้อนและมอบหมายงานได้ง่าย</li>
+          </ul>
+          <h4>2) การหารูปแบบ (Pattern Recognition)</h4>
+          <p>คือการสังเกตความเหมือนหรือความสัมพันธ์ที่เกิดซ้ำในปัญหา เพื่อใช้คาดการณ์หรือสร้างวิธีแก้ที่นำกลับมาใช้ใหม่ได้</p>
+          <ul>
+            <li>ตัวอย่าง: การสังเกตว่าร้านขายดีทุกวันศุกร์ จึงเตรียมสินค้าเพิ่มล่วงหน้า</li>
+          </ul>
+          <h4>3) การคิดเชิงนามธรรม (Abstraction)</h4>
+          <p>คือการคัดเลือกเฉพาะข้อมูลที่สำคัญต่อการแก้ปัญหา และตัดรายละเอียดที่ไม่จำเป็นออก</p>
+          <ul>
+            <li>ตัวอย่าง: แผนที่รถไฟฟ้าแสดงเฉพาะสถานีและเส้นทาง ไม่แสดงรายละเอียดอาคารทุกหลัง</li>
+          </ul>
+          <h4>4) ขั้นตอนวิธี (Algorithm)</h4>
+          <p>คือลำดับขั้นตอนที่ชัดเจนและเป็นตรรกะเพื่อแก้ปัญหาหรือทำงานให้สำเร็จ</p>
+          <div class="info-box success"><strong>ตัวอย่างอัลกอริทึม: การต้มบะหมี่กึ่งสำเร็จรูป</strong>
+            <ol>
+              <li>ต้มน้ำให้เดือด</li>
+              <li>ใส่เส้นบะหมี่ลงในน้ำเดือด</li>
+              <li>รอประมาณ 3 นาที</li>
+              <li>ใส่เครื่องปรุง</li>
+              <li>ตักใส่ชามและพร้อมรับประทาน</li>
+            </ol>
+          </div>
+          <div class="info-box warn"><strong>สรุปสำคัญ</strong>แนวคิดเชิงคำนวณทั้ง 4 ส่วนช่วยให้เราแก้ปัญหาได้อย่างเป็นระบบและนำไปออกแบบวิธีแก้ปัญหาด้วยเทคโนโลยีได้</div>
+        `
+      },
+      {
+        id: 2,
+        title: 'การแก้ปัญหาและขั้นตอนวิธี',
+        subtitle: 'Problem Solving & Algorithms',
+        summary: 'วิเคราะห์ปัญหา ออกแบบอัลกอริทึม การทำซ้ำ การเรียงลำดับและค้นหา',
+        content: `
+          <span class="tag">บทที่ 2</span>
+          <h3>การแก้ปัญหาและขั้นตอนวิธี</h3>
+          <p>การแก้ปัญหาด้วยคอมพิวเตอร์เริ่มจากการทำความเข้าใจปัญหาอย่างชัดเจน แล้วออกแบบขั้นตอนวิธีที่ถูกต้องและตรวจสอบได้</p>
+          <h4>1) การระบุข้อมูลเข้า ข้อมูลออก และเงื่อนไข</h4>
+          <ul>
+            <li><strong>ข้อมูลเข้า (Input):</strong> สิ่งที่รับเข้ามาเพื่อประมวลผล เช่น คะแนนสอบ</li>
+            <li><strong>ข้อมูลออก (Output):</strong> ผลลัพธ์ที่ต้องการ เช่น เกรดหรือสถานะผ่าน/ไม่ผ่าน</li>
+            <li><strong>เงื่อนไข (Condition):</strong> ข้อกำหนดที่ใช้ตัดสินใจ เช่น ถ้าคะแนนมากกว่าหรือเท่ากับ 50 ให้ผ่าน</li>
+          </ul>
+          <div class="info-box primary"><strong>ตัวอย่างการวิเคราะห์ปัญหา</strong>ปัญหา: ตรวจสอบผลสอบ<br>Input: คะแนน<br>Output: "ผ่าน" หรือ "ไม่ผ่าน"<br>เงื่อนไข: คะแนน ≥ 50 คือผ่าน</div>
+          <h4>2) การออกแบบอัลกอริทึม</h4>
+          <p>อัลกอริทึมที่ดีควรมีลำดับชัดเจน มีจุดเริ่มต้นและจุดสิ้นสุด และให้ผลลัพธ์ถูกต้อง</p>
+          <div class="info-box">
+            <strong>รหัสลำลอง (Pseudocode) ตรวจสอบผลสอบ</strong>
+            <ol>
+              <li>รับค่า score</li>
+              <li>ถ้า score ≥ 50 ให้แสดง "ผ่าน"</li>
+              <li>ถ้าไม่ใช่ ให้แสดง "ไม่ผ่าน"</li>
+            </ol>
+          </div>
+          <h4>3) การทำซ้ำ (Iteration / Loop)</h4>
+          <p>ใช้เมื่อต้องการทำงานเดิมซ้ำหลายครั้ง เช่น รวมคะแนนนักเรียนหลายคน หรือแสดงสูตรคูณ</p>
+          <h4>4) การเรียงลำดับและการค้นหาข้อมูล</h4>
+          <ul>
+            <li><strong>การเรียงลำดับ (Sorting):</strong> จัดข้อมูลตามลำดับ เช่น คะแนนมากไปน้อย</li>
+            <li><strong>การค้นหา (Searching):</strong> หาข้อมูลที่ต้องการ เช่น ค้นหาชื่อนักเรียนจากรายชื่อ</li>
+          </ul>
+          <div class="info-box success"><strong>ตัวอย่างโปรแกรมเบื้องต้น (แนวคิด)</strong>หาค่าสูงสุดจากรายการคะแนน: กำหนด max เป็นค่าตัวแรก แล้ววนตรวจทุกค่า หากค่าที่ตรวจมากกว่า max ให้แทนที่ max ด้วยค่านั้น</div>
+        `
+      },
+      {
+        id: 3,
+        title: 'การพัฒนาโครงงาน',
+        subtitle: 'Project Development',
+        summary: 'กำหนดปัญหา วางแผน ออกแบบ พัฒนา ทดสอบ และนำเสนอ',
+        content: `
+          <span class="tag">บทที่ 3</span>
+          <h3>การพัฒนาโครงงาน</h3>
+          <p>การพัฒนาโครงงานเป็นการนำความรู้ด้านวิทยาการคำนวณและเทคโนโลยีไปแก้ปัญหาจริงอย่างเป็นขั้นตอน</p>
+          <h4>ขั้นตอนการพัฒนาโครงงาน</h4>
+          <ol>
+            <li><strong>กำหนดปัญหา:</strong> เลือกปัญหาที่ชัดเจน มีความสำคัญ และสามารถแก้ไขได้</li>
+            <li><strong>วางแผน:</strong> กำหนดเป้าหมาย กลุ่มเป้าหมาย เครื่องมือ ระยะเวลา และแบ่งงาน</li>
+            <li><strong>ออกแบบ:</strong> ออกแบบวิธีการทำงาน ผังงาน หน้าจอ หรือโครงสร้างข้อมูล</li>
+            <li><strong>พัฒนา:</strong> สร้างชิ้นงานหรือโปรแกรมตามแบบที่วางไว้</li>
+            <li><strong>ทดสอบ:</strong> ทดลองใช้งาน ตรวจหาข้อผิดพลาด และปรับปรุง</li>
+            <li><strong>นำเสนอ:</strong> สรุปผลการทำงาน ปัญหา วิธีแก้ และประโยชน์ของโครงงาน</li>
+          </ol>
+          <div class="info-box primary"><strong>ตัวอย่างหัวข้อโครงงาน</strong>
+            <ul>
+              <li>เว็บแอปบันทึกการอ่านหนังสือของนักเรียน</li>
+              <li>โปรแกรมคำนวณและแจ้งเตือนการออมเงิน</li>
+              <li>แบบสำรวจและสรุปผลความพึงพอใจห้องสมุดโรงเรียน</li>
+            </ul>
+          </div>
+          <h4>การประเมินโครงงาน</h4>
+          <ul>
+            <li>ความชัดเจนของปัญหาและวัตถุประสงค์</li>
+            <li>ความเหมาะสมของวิธีการและเทคโนโลยีที่ใช้</li>
+            <li>การทำงานของชิ้นงานและผลการทดสอบ</li>
+            <li>การนำเสนอและการทำงานเป็นทีม</li>
+          </ul>
+          <div class="info-box warn"><strong>ข้อควรระวัง</strong>ควรทดสอบกับผู้ใช้จริงและเก็บข้อเสนอแนะเพื่อนำไปปรับปรุง ก่อนนำเสนอผลงานขั้นสุดท้าย</div>
+        `
+      }
+    ];
+
+    const GAME_PAIRS = [
+      { term: 'Decomposition', meaning: 'การย่อยปัญหาใหญ่เป็นส่วนย่อย' },
+      { term: 'Pattern Recognition', meaning: 'การหารูปแบบหรือความซ้ำ' },
+      { term: 'Abstraction', meaning: 'คัดเลือกเฉพาะข้อมูลสำคัญ' },
+      { term: 'Algorithm', meaning: 'ลำดับขั้นตอนแก้ปัญหาอย่างเป็นระบบ' },
+      { term: 'Input', meaning: 'ข้อมูลที่รับเข้ามาเพื่อประมวลผล' },
+      { term: 'Loop', meaning: 'การทำงานซ้ำตามเงื่อนไข' }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      { q: 'ข้อใดคือความหมายของแนวคิดเชิงคำนวณ?', options: ['การท่องจำคำสั่งคอมพิวเตอร์', 'การคิดอย่างเป็นระบบเพื่อแก้ปัญหา', 'การใช้อินเทอร์เน็ตค้นหาข้อมูลเท่านั้น', 'การซ่อมอุปกรณ์คอมพิวเตอร์'], answer: 1, explain: 'แนวคิดเชิงคำนวณคือการคิดอย่างเป็นระบบเพื่อแก้ปัญหา สามารถนำไปประยุกต์ได้หลากหลาย' },
+      { q: 'การย่อยปัญหา (Decomposition) ตรงกับข้อใด?', options: ['การหาความซ้ำของข้อมูล', 'การตัดรายละเอียดที่ไม่จำเป็น', 'การแบ่งปัญหาใหญ่เป็นส่วนย่อย', 'การเขียนโปรแกรมให้สั้นที่สุด'], answer: 2, explain: 'Decomposition คือการแบ่งปัญหาใหญ่ให้เป็นปัญหาย่อยที่จัดการง่ายขึ้น' },
+      { q: 'การหารูปแบบ (Pattern Recognition) มีประโยชน์อย่างไร?', options: ['ช่วยให้เห็นความซ้ำและนำวิธีแก้กลับมาใช้', 'ช่วยลบข้อมูลทั้งหมด', 'ช่วยเพิ่มความซับซ้อนของปัญหา', 'ช่วยหลีกเลี่ยงการวางแผน'], answer: 0, explain: 'การหารูปแบบช่วยให้พบความเหมือนหรือความซ้ำ เพื่อนำไปใช้แก้ปัญหาได้อย่างมีประสิทธิภาพ' },
+      { q: 'การคิดเชิงนามธรรม (Abstraction) คือข้อใด?', options: ['เก็บรายละเอียดทุกอย่างไว้ทั้งหมด', 'คัดเลือกเฉพาะข้อมูลสำคัญ', 'ทำงานซ้ำโดยไม่มีเงื่อนไข', 'เรียงข้อมูลจากน้อยไปมาก'], answer: 1, explain: 'Abstraction คือการโฟกัสเฉพาะข้อมูลที่สำคัญและตัดรายละเอียดที่ไม่จำเป็นออก' },
+      { q: 'อัลกอริทึมที่ดีควรมีลักษณะอย่างไร?', options: ['คลุมเครือและยืดหยุ่นมาก', 'มีลำดับขั้นตอนชัดเจน', 'ไม่มีจุดสิ้นสุด', 'เปลี่ยนผลลัพธ์ได้ทุกครั้งโดยไม่ต้องมีเหตุผล'], answer: 1, explain: 'อัลกอริทึมควรมีลำดับชัดเจน มีจุดเริ่มต้น-สิ้นสุด และให้ผลลัพธ์ที่ถูกต้อง' },
+      { q: 'ข้อใดเป็นตัวอย่างของข้อมูลเข้า (Input)?', options: ['เกรดที่คำนวณได้', 'ข้อความ "ผ่าน"', 'คะแนนสอบที่ผู้ใช้กรอก', 'รายงานสรุปผล'], answer: 2, explain: 'คะแนนสอบที่กรอกเข้าระบบเป็นข้อมูลเข้าเพื่อใช้ประมวลผล' },
+      { q: 'การทำซ้ำ (Loop) เหมาะกับสถานการณ์ใด?', options: ['ทำงานครั้งเดียวแล้วจบ', 'ต้องทำงานเดิมหลายครั้ง', 'ต้องเลือกข้อมูลสำคัญเท่านั้น', 'ต้องวาดแผนผังโครงงาน'], answer: 1, explain: 'Loop ใช้เมื่อต้องทำคำสั่งเดิมซ้ำหลายครั้งตามจำนวนหรือเงื่อนไข' },
+      { q: 'การค้นหาข้อมูล (Searching) หมายถึงข้อใด?', options: ['จัดข้อมูลตามลำดับ', 'หาข้อมูลที่ต้องการจากชุดข้อมูล', 'ลบข้อมูลที่ไม่ใช้', 'แปลงข้อมูลเป็นกราฟ'], answer: 1, explain: 'Searching คือการหาข้อมูลที่ต้องการ เช่น ค้นหาชื่อจากรายชื่อ' },
+      { q: 'ขั้นตอนแรกของการพัฒนาโครงงานควรเป็นข้อใด?', options: ['นำเสนอผลงาน', 'ทดสอบระบบ', 'กำหนดปัญหา', 'เขียนรายงานสรุป'], answer: 2, explain: 'การพัฒนาโครงงานเริ่มจากการกำหนดปัญหาให้ชัดเจนก่อนวางแผนและออกแบบ' },
+      { q: 'เหตุใดการทดสอบโครงงานจึงสำคัญ?', options: ['เพื่อให้ใช้เวลานานขึ้น', 'เพื่อตรวจหาข้อผิดพลาดและปรับปรุง', 'เพื่อหลีกเลี่ยงการนำเสนอ', 'เพื่อเพิ่มจำนวนหน้าเอกสาร'], answer: 1, explain: 'การทดสอบช่วยค้นหาข้อผิดพลาดและเก็บข้อเสนอแนะเพื่อปรับปรุงโครงงาน' }
+    ];
+
+    const EVAL_ITEMS = [
+      'เนื้อหาบทเรียนมีความชัดเจนและเข้าใจง่าย',
+      'รูปแบบเว็บแอปมีความทันสมัยและน่าใช้งาน',
+      'การนำทางและเมนูใช้งานสะดวก',
+      'เกมการเรียนรู้ช่วยให้เข้าใจเนื้อหามากขึ้น',
+      'แบบทดสอบวัดความรู้ได้เหมาะสม',
+      'นวัตกรรมนี้ส่งเสริมการเรียนรู้ด้วยตนเอง'
+    ];
+
+    // ==================== STATE ====================
+    let currentUser = null;
+    let remoteLoaded = false;
+    let game = { timer: null, timeLeft: 60, score: 0, matched: 0, selected: [], cards: [], locked: false };
+
+    function defaultState() {
+      return { users: {}, records: [] };
+    }
+    const memoryStore = {};
+    function nameStore() {
+      try { return JSON.parse(window.name || '{}'); } catch (e) { return {}; }
+    }
+    function safeGet(key) {
+      let value = null;
+      try { value = localStorage.getItem(key); } catch (e) { /* ใช้ fallback */ }
+      if (value === null || value === undefined) {
+        const ns = nameStore();
+        value = ns[key] !== undefined ? ns[key] : (memoryStore[key] !== undefined ? memoryStore[key] : null);
+      }
+      if (value !== null) memoryStore[key] = value;
+      return value;
+    }
+    function safeSet(key, value) {
+      memoryStore[key] = value;
+      try { localStorage.setItem(key, value); } catch (e) { /* ใช้ fallback */ }
+      try { const ns = nameStore(); ns[key] = value; window.name = JSON.stringify(ns); } catch (e) { /* ไม่ได้ก็ไม่เป็นไร */ }
+      return true;
+    }
+    function safeRemove(key) {
+      delete memoryStore[key];
+      try { localStorage.removeItem(key); } catch (e) { /* ไม่ได้ก็ไม่เป็นไร */ }
+      try { const ns = nameStore(); delete ns[key]; window.name = JSON.stringify(ns); } catch (e) { /* ไม่ได้ก็ไม่เป็นไร */ }
+    }
+    function loadState() {
+      try {
+        const raw = safeGet(CONFIG.APP_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { users: parsed.users || {}, records: parsed.records || [] };
+      } catch { return defaultState(); }
+    }
+    let state = loadState();
+    function saveState() {
+      safeSet(CONFIG.APP_KEY, JSON.stringify(state));
+    }
+    function uid() {
+      return 'U' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7).toUpperCase();
+    }
+    function userKey(u) {
+      return [u.firstName, u.lastName, u.studentId, u.classroom].map(v => String(v||'').trim().toLowerCase()).join('|');
+    }
+    function getRecord(userId) {
+      return state.records.find(r => r.userId === userId);
+    }
+    function upsertRecord(patch) {
+      let rec = getRecord(currentUser.id);
+      if (!rec) {
+        rec = {
+          userId: currentUser.id, firstName: currentUser.firstName, lastName: currentUser.lastName,
+          studentId: currentUser.studentId, classroom: currentUser.classroom, role: currentUser.role,
+          lessonRead: [], preScore: null, postScore: null, gameScore: null,
+          evaluation: null, suggestion: '', certId: '', certDate: '', updatedAt: new Date().toISOString()
+        };
+        state.records.push(rec);
+      }
+      Object.assign(rec, patch, {
+        firstName: currentUser.firstName, lastName: currentUser.lastName,
+        studentId: currentUser.studentId, classroom: currentUser.classroom, role: currentUser.role,
+        updatedAt: new Date().toISOString()
+      });
+      saveState();
+      syncToGAS(rec);
+      return rec;
+    }
+    function syncToGAS(rec) {
+      if (!CONFIG.GAS_URL) return;
+      try {
+        const payload = { action: 'saveRecord', record: rec };
+        fetch(CONFIG.GAS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+          .then(() => { CONFIG.GAS_SYNC_STATUS = true; })
+          .catch(() => { CONFIG.GAS_SYNC_STATUS = false; });
+      } catch(e) { CONFIG.GAS_SYNC_STATUS = false; }
+    }
+
+    async function loadRemoteRecords() {
+      if (!CONFIG.GAS_URL || remoteLoaded) return;
+      remoteLoaded = true;
+      try {
+        const token = CONFIG.ADMIN_TOKEN || prompt('รหัสผู้ดูแล (เว้นว่างได้ถ้าไม่ได้ตั้งค่า)') || '';
+        const res = await fetch(CONFIG.GAS_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'listRecords', token })
+        });
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.records)) throw new Error(data.message || 'โหลดข้อมูลไม่สำเร็จ');
+        data.records.forEach(remote => {
+          const i = state.records.findIndex(r => r.userId === remote.userId);
+          if (i === -1) state.records.push(remote);
+          else state.records[i] = Object.assign({}, state.records[i], remote);
+        });
+        saveState();
+        if (currentUser && currentUser.role === 'teacher') renderAdminTable();
+      } catch (err) {
+        console.warn('โหลดข้อมูลจาก Google Sheets ไม่สำเร็จ:', err);
+      }
+    }
+
+    // ==================== AUTH ====================
+    const authSection = document.getElementById('authSection');
+    const appSection = document.getElementById('appSection');
+    const loginForm = document.getElementById('loginForm');
+    const authError = document.getElementById('authError');
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      authError.classList.remove('show');
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+      const studentId = document.getElementById('studentId').value.trim();
+      const classroom = document.getElementById('classroom').value.trim();
+      const role = document.getElementById('role').value;
+      if (!firstName || !lastName || !studentId || !classroom) {
+        authError.textContent = 'กรุณากรอกข้อมูลให้ครบทุกช่อง';
+        authError.classList.add('show');
+        return;
+      }
+      const key = userKey({ firstName, lastName, studentId, classroom });
+      let user = Object.values(state.users).find(u => userKey(u) === key);
+      if (!user) {
+        user = { id: uid(), firstName, lastName, studentId, classroom, role, createdAt: new Date().toISOString() };
+        state.users[user.id] = user;
+        saveState();
+      } else {
+        user.role = role; // allow role update on same identity
+        user.firstName = firstName; user.lastName = lastName; user.studentId = studentId; user.classroom = classroom;
+        state.users[user.id] = user; saveState();
+      }
+      currentUser = user;
+      safeSet(CONFIG.APP_KEY + '_session', user.id);
+      upsertRecord({});
+      enterApp();
+    });
+
+    function tryRestoreSession() {
+      const sid = safeGet(CONFIG.APP_KEY + '_session');
+      if (sid && state.users[sid]) { currentUser = state.users[sid]; upsertRecord({}); enterApp(); }
+    }
+    function enterApp() {
+      authSection.classList.add('hidden');
+      appSection.classList.remove('hidden');
+      document.getElementById('userChip').textContent = `${currentUser.firstName} ${currentUser.lastName} (${currentUser.role === 'teacher' ? 'ผู้ดูแล' : 'ผู้เรียน'})`;
+      renderAll();
+    }
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      if (game.timer) clearInterval(game.timer);
+      currentUser = null;
+      safeRemove(CONFIG.APP_KEY + '_session');
+      appSection.classList.add('hidden');
+      authSection.classList.remove('hidden');
+      loginForm.reset();
+    });
+
+    // ==================== NAV ====================
+    const nav = document.getElementById('mainNav');
+    const menuToggle = document.getElementById('menuToggle');
+    menuToggle.addEventListener('click', () => nav.classList.toggle('open'));
+    nav.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.page));
+    });
+    function navigateTo(page) {
+      nav.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+      nav.classList.remove('open');
+      if (page === 'dashboard') renderDashboard();
+      if (page === 'certificate') renderCertificatePage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== RENDER ====================
+    function renderAll() {
+      renderDashboard();
+      renderLessons();
+      renderGameGlossary();
+      resetGame();
+      renderQuiz('pre');
+      renderQuiz('post');
+      renderEvaluation();
+      renderCertificatePage();
+    }
+
+    function pct(score) { return score === null || score === undefined ? null : Math.round((score / QUIZ_QUESTIONS.length) * 100); }
+    function pass(score) { const p = pct(score); return p !== null && p >= CONFIG.PASS_PERCENT; }
+    function eligibleForCert(rec) {
+      return pass(rec.postScore) && (rec.lessonRead || []).length >= LESSONS.length && !!rec.evaluation;
+    }
+
+    function renderDashboard() {
+      if (!currentUser) return;
+      const rec = getRecord(currentUser.id);
+      const readCount = (rec.lessonRead || []).length;
+      const lessonPct = Math.round((readCount / LESSONS.length) * 100);
+      document.getElementById('welcomeTitle').textContent = `ยินดีต้อนรับ, ${currentUser.firstName} ${currentUser.lastName}`;
+      document.getElementById('statLesson').textContent = lessonPct + '%';
+      document.getElementById('lessonProgressBar').style.width = lessonPct + '%';
+      document.getElementById('statLessonMeta').textContent = `อ่านแล้ว ${readCount}/${LESSONS.length} บท`;
+      document.getElementById('statPre').textContent = rec.preScore === null ? '-' : `${rec.preScore}/${QUIZ_QUESTIONS.length}`;
+      document.getElementById('statPost').textContent = rec.postScore === null ? '-' : `${rec.postScore}/${QUIZ_QUESTIONS.length}`;
+      const passed = pass(rec.postScore);
+      const allLessons = readCount >= LESSONS.length;
+      const eligible = passed && allLessons && !!rec.evaluation;
+      document.getElementById('statCert').textContent = eligible ? 'พร้อมออกเกียรติบัตร' : 'ยังไม่ผ่านเกณฑ์';
+      document.getElementById('statCert').style.color = eligible ? '#059669' : '#b45309';
+      document.getElementById('statCertMeta').textContent = eligible ? 'สามารถดาวน์โหลดได้' : 'ต้องอ่านบทเรียนครบ ผ่าน 70% และส่งแบบประเมิน';
+
+      const steps = [
+        { label: 'ลงชื่อเข้าใช้งาน', done: true, page: null },
+        { label: 'อ่านบทเรียนให้ครบ 3 บท', done: allLessons, page: 'lessons' },
+        { label: 'ทำแบบทดสอบก่อนเรียน', done: rec.preScore !== null, page: 'quiz' },
+        { label: 'ทำแบบทดสอบหลังเรียนผ่าน 70%', done: passed, page: 'quiz' },
+        { label: 'ส่งแบบประเมินนวัตกรรม', done: !!rec.evaluation, page: 'evaluation' },
+        { label: 'ดาวน์โหลดเกียรติบัตร', done: eligible, page: 'certificate' }
+      ];
+      document.getElementById('journeyList').innerHTML = steps.map((s, i) => `
+        <div class="flex-between" style="padding:12px 0;border-bottom:1px solid #edf2f7;${i===steps.length-1?'border-bottom:none':''}">
+          <div style="display:flex;gap:10px;align-items:center">
+            <span style="width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;${s.done?'background:#d1fae5;color:#065f46':'background:#e5e7eb;color:#6b7280'}">${s.done?'✓':i+1}</span>
+            <span style="font-weight:600;${s.done?'color:#065f46':''}">${s.label}</span>
+          </div>
+          ${!s.done && s.page ? `<button class="btn btn-soft btn-sm" data-goto="${s.page}">ไปทำ</button>` : s.done ? '<span class="tag success">เสร็จสิ้น</span>' : ''}
+        </div>
+      `).join('');
+      document.getElementById('journeyList').querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => navigateTo(btn.dataset.goto));
+      });
+    }
+
+
+    // ==================== LESSONS ====================
+    let currentLesson = 1;
+    function renderLessons() {
+      const rec = getRecord(currentUser.id);
+      const read = rec.lessonRead || [];
+      const list = document.getElementById('lessonList');
+      list.innerHTML = `<div style="padding:8px 8px 14px;font-weight:800;color:#374151">บทเรียนทั้งหมด</div>` +
+        LESSONS.map(l => `
+          <button class="lesson-item ${currentLesson===l.id?'active':''}" onclick="selectLesson(${l.id})">
+            <div class="flex-between gap-8"><small>บทที่ ${l.id}</small>${read.includes(l.id)?'<span class="tag success" style="font-size:.72rem;padding:2px 8px">อ่านแล้ว</span>':''}</div>
+            <strong>${l.title}</strong>
+            <span>${l.subtitle}</span>
+          </button>
+        `).join('');
+      const l = LESSONS.find(x => x.id === currentLesson);
+      document.getElementById('lessonContent').innerHTML = `
+        ${l.content}
+        <div class="lesson-nav no-print">
+          <button class="btn btn-outline" ${l.id===1?'disabled':''} onclick="selectLesson(${l.id-1})">← บทก่อนหน้า</button>
+          <div class="flex gap-8 wrap">
+            <button class="btn btn-soft" onclick="markLessonRead(${l.id})">${read.includes(l.id)?'อ่านแล้ว ✓':'ทำเครื่องหมายว่าอ่านแล้ว'}</button>
+            <button class="btn btn-primary" ${l.id===LESSONS.length?'disabled':''} onclick="selectLesson(${l.id+1})">บทถัดไป →</button>
+          </div>
+        </div>
+      `;
+    }
+    function selectLesson(id) {
+      if (id < 1 || id > LESSONS.length) return;
+      currentLesson = id;
+      renderLessons();
+      document.getElementById('lessonContent').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function markLessonRead(id) {
+      const rec = getRecord(currentUser.id);
+      const read = rec.lessonRead || [];
+      if (!read.includes(id)) read.push(id);
+      upsertRecord({ lessonRead: read });
+      renderLessons();
+      renderDashboard();
+    }
+
+    // ==================== GAME ====================
+    function renderGameGlossary() {
+      document.getElementById('gameGlossary').innerHTML = GAME_PAIRS.map(p => `
+        <div style="padding:12px 0;border-bottom:1px solid #edf2f7">
+          <div style="font-weight:800;color:var(--primary-dark)">${p.term}</div>
+          <div class="text-muted" style="font-size:.94rem">${p.meaning}</div>
+        </div>
+      `).join('');
+    }
+    function shuffle(arr) { return arr.map(v => ({v, s: Math.random()})).sort((a,b)=>a.s-b.s).map(x=>x.v); }
+    function buildGameCards() {
+      const cards = [];
+      GAME_PAIRS.forEach((p, i) => {
+        cards.push({ id: 't'+i, pair: i, text: p.term, type: 'term' });
+        cards.push({ id: 'm'+i, pair: i, text: p.meaning, type: 'meaning' });
+      });
+      return shuffle(cards);
+    }
+    function resetGame() {
+      if (game.timer) clearInterval(game.timer);
+      game = { timer: null, timeLeft: 60, score: 0, matched: 0, selected: [], cards: buildGameCards(), locked: false, started: false, over: false };
+      document.getElementById('gameTime').textContent = '60';
+      document.getElementById('gameScore').textContent = '0';
+      document.getElementById('gameMatched').textContent = '0';
+      document.getElementById('gameMessage').className = 'result-box hidden';
+      renderMatchGrid();
+    }
+    function renderMatchGrid() {
+      const grid = document.getElementById('matchGrid');
+      grid.innerHTML = game.cards.map((c, idx) => {
+        const matched = c.matched ? 'matched' : '';
+        const selected = game.selected.includes(idx) ? 'selected' : '';
+        const wrong = c.wrong ? 'wrong' : '';
+        return `<button class="match-card ${matched} ${selected} ${wrong}" data-idx="${idx}" ${c.matched||game.locked||game.over?'disabled':''}>${c.text}</button>`;
+      }).join('');
+      grid.querySelectorAll('.match-card:not(:disabled)').forEach(btn => btn.addEventListener('click', () => pickCard(+btn.dataset.idx)));
+    }
+    function startGame() {
+      resetGame();
+      game.started = true;
+      game.timer = setInterval(() => {
+        game.timeLeft--;
+        document.getElementById('gameTime').textContent = game.timeLeft;
+        if (game.timeLeft <= 0) endGame(false);
+      }, 1000);
+    }
+    function pickCard(idx) {
+      if (!game.started || game.over || game.locked) return;
+      const card = game.cards[idx];
+      if (card.matched || game.selected.includes(idx)) return;
+      game.selected.push(idx);
+      card.wrong = false;
+      if (game.selected.length === 2) {
+        game.locked = true;
+        renderMatchGrid();
+        const [a,b] = game.selected.map(i => game.cards[i]);
+        if (a.pair === b.pair && a.type !== b.type) {
+          a.matched = b.matched = true;
+          game.matched++;
+          game.score += 10 + Math.max(0, Math.floor(game.timeLeft / 10));
+          game.selected = [];
+          game.locked = false;
+          updateGameStats();
+          renderMatchGrid();
+          if (game.matched === GAME_PAIRS.length) endGame(true);
+        } else {
+          a.wrong = b.wrong = true;
+          game.score = Math.max(0, game.score - 2);
+          updateGameStats();
+          renderMatchGrid();
+          setTimeout(() => {
+            a.wrong = b.wrong = false;
+            game.selected = [];
+            game.locked = false;
+            renderMatchGrid();
+          }, 650);
+        }
+      } else {
+        renderMatchGrid();
+      }
+    }
+    function updateGameStats() {
+      document.getElementById('gameScore').textContent = game.score;
+      document.getElementById('gameMatched').textContent = game.matched;
+    }
+    function endGame(win) {
+      if (game.over) return;
+      game.over = true;
+      clearInterval(game.timer);
+      game.locked = true;
+      renderMatchGrid();
+      upsertRecord({ gameScore: game.score });
+      const msg = document.getElementById('gameMessage');
+      msg.className = 'result-box ' + (win ? 'pass' : 'fail');
+      msg.innerHTML = `<div class="score-big">${win?'เยี่ยมมาก!':'หมดเวลา'}</div>
+        <div>คุณจับคู่ได้ <strong>${game.matched}/${GAME_PAIRS.length}</strong> คู่ คะแนนรวม <strong>${game.score}</strong> คะแนน</div>
+        <div class="text-muted" style="margin-top:6px">${win?'คุณเข้าใจคำศัพท์พื้นฐานวิทยาการคำนวณได้ดี':'ลองกด "เริ่มเกมใหม่" เพื่อทบทวนคำศัพท์อีกครั้ง'}</div>`;
+      renderDashboard();
+    }
+    document.getElementById('startGameBtn').addEventListener('click', startGame);
+
+
+    // ==================== QUIZ ====================
+    function renderQuiz(type) {
+      const rec = getRecord(currentUser.id);
+      const key = type + 'Answers';
+      const answers = rec[key] || {};
+      const html = QUIZ_QUESTIONS.map((q, i) => `
+        <div class="question" id="q-${type}-${i}">
+          <h4>ข้อ ${i+1}. ${q.q}</h4>
+          <div class="options">
+            ${q.options.map((o, oi) => `
+              <label class="option" id="opt-${type}-${i}-${oi}">
+                <input type="radio" name="${type}Q${i}" value="${oi}" ${answers[i]===oi?'checked':''}>
+                <span>${String.fromCharCode(65+oi)}. ${o}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div class="answer-note" id="note-${type}-${i}"></div>
+        </div>
+      `).join('');
+      document.getElementById(type + 'QuizForm').innerHTML = html;
+      document.getElementById(type + 'QuizResult').className = 'result-box hidden';
+
+      // บันทึกคำตอบอัตโนมัติ
+      document.querySelectorAll(`input[name^="${type}Q"]`).forEach(input => {
+        input.addEventListener('change', () => {
+          const a = getRecord(currentUser.id)[key] || {};
+          input.closest('.options').querySelectorAll('input').forEach(r => {
+            if (r.checked) a[r.name.replace(type+'Q','')] = +r.value;
+          });
+          upsertRecord({ [key]: a });
+        });
+      });
+      const scoreKey = type + 'Score';
+      if (rec[scoreKey] !== null && rec[scoreKey] !== undefined) {
+        showQuizResult(type, rec[scoreKey]);
+      }
+    }
+    function collectAnswers(type) {
+      const answers = {};
+      QUIZ_QUESTIONS.forEach((q, i) => {
+        const sel = document.querySelector(`input[name="${type}Q${i}"]:checked`);
+        if (sel) answers[i] = +sel.value;
+      });
+      return answers;
+    }
+    function gradeQuiz(type) {
+      const answers = collectAnswers(type);
+      if (Object.keys(answers).length < QUIZ_QUESTIONS.length) {
+        alert('กรุณาตอบคำถามให้ครบทุกข้อก่อนส่งคำตอบ');
+        return;
+      }
+      const score = QUIZ_QUESTIONS.reduce((s, q, i) => s + (answers[i] === q.answer ? 1 : 0), 0);
+      const patch = { [type+'Answers']: answers, [type+'Score']: score };
+      if (type === 'post' && !pass(score)) { patch.certId = ''; patch.certDate = ''; }
+      upsertRecord(patch);
+      showQuizResult(type, score);
+      renderDashboard();
+    }
+    function showQuizResult(type, score) {
+      const p = pct(score);
+      const isPass = p >= CONFIG.PASS_PERCENT;
+      const box = document.getElementById(type + 'QuizResult');
+      box.className = 'result-box ' + (isPass ? 'pass' : 'fail');
+      box.innerHTML = `<div class="score-big">${score}/${QUIZ_QUESTIONS.length} (${p}%)</div>
+        <div><strong>เกณฑ์ผ่าน: ${CONFIG.PASS_PERCENT}%</strong> — ${isPass ? '<span class="text-success">ผ่านเกณฑ์</span>' : '<span class="text-danger">ยังไม่ผ่านเกณฑ์</span>'}</div>
+        <div class="text-muted" style="margin-top:8px">${type==='pre'?'แบบทดสอบก่อนเรียนใช้เพื่อวัดพื้นฐาน ไม่ต้องผ่านเกณฑ์':'แบบทดสอบหลังเรียนต้องผ่านเกณฑ์เพื่อรับเกียรติบัตร'}</div>
+        <div class="mt-16 flex gap-8 wrap"><button class="btn btn-outline btn-sm" onclick="showExplanations('${type}')">ดูเฉลยพร้อมคำอธิบาย</button></div>`;
+
+    }
+    function showExplanations(type) {
+      const rec = getRecord(currentUser.id);
+      const answers = rec[type+'Answers'] || {};
+      QUIZ_QUESTIONS.forEach((q, i) => {
+        q.options.forEach((_, oi) => {
+          const opt = document.getElementById(`opt-${type}-${i}-${oi}`);
+          if (!opt) return;
+          opt.classList.remove('correct','incorrect');
+          if (oi === q.answer) opt.classList.add('correct');
+          else if (answers[i] === oi) opt.classList.add('incorrect');
+        });
+        const note = document.getElementById(`note-${type}-${i}`);
+        if (!note) return;
+        const ok = answers[i] === q.answer;
+        note.className = 'answer-note show ' + (ok ? 'ok' : 'no');
+        note.innerHTML = `<strong>${ok ? 'ถูกต้อง' : 'ยังไม่ถูกต้อง'}</strong> — ${q.explain}<br><span class="text-muted">คำตอบที่ถูกต้อง: ${String.fromCharCode(65+q.answer)}. ${q.options[q.answer]}</span>`;
+      });
+    }
+    document.getElementById('submitPreQuiz').addEventListener('click', () => gradeQuiz('pre'));
+    document.getElementById('submitPostQuiz').addEventListener('click', () => gradeQuiz('post'));
+    document.getElementById('resetPreQuiz').addEventListener('click', () => {
+      upsertRecord({ preAnswers: {}, preScore: null }); renderQuiz('pre'); renderDashboard();
+    });
+    document.getElementById('resetPostQuiz').addEventListener('click', () => {
+      upsertRecord({ postAnswers: {}, postScore: null, certId: '', certDate: '' });
+      renderQuiz('post'); renderDashboard(); renderCertificatePage();
+    });
+
+    // ==================== EVALUATION ====================
+    function renderEvaluation() {
+      const rec = getRecord(currentUser.id);
+      const ev = rec.evaluation || {};
+      document.getElementById('likertContainer').innerHTML = EVAL_ITEMS.map((item, i) => `
+        <div class="likert-row">
+          <p>${i+1}. ${item}</p>
+          <div class="scale">
+            ${[1,2,3,4,5].map(n => `
+              <label title="${['น้อยที่สุด','น้อย','ปานกลาง','มาก','มากที่สุด'][n-1]}">
+                <input type="radio" name="eval${i}" value="${n}" ${ev[i]===n?'checked':''}><span>${n}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('suggestion').value = rec.suggestion || '';
+      const box = document.getElementById('evalResult');
+      box.className = 'result-box hidden';
+      if (rec.evaluation) {
+        box.className = 'result-box pass';
+        box.innerHTML = `<strong>ส่งแบบประเมินแล้ว</strong> — คะแนนเฉลี่ย ${avgEval(rec.evaluation).toFixed(2)}/5 ขอบคุณสำหรับข้อเสนอแนะ`;
+      }
+    }
+    function avgEval(ev) {
+      const vals = EVAL_ITEMS.map((_, i) => ev[i]).filter(v => v);
+      return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
+    }
+    document.getElementById('evaluationForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ev = {};
+      for (let i=0;i<EVAL_ITEMS.length;i++) {
+        const sel = document.querySelector(`input[name="eval${i}"]:checked`);
+        if (!sel) { alert('กรุณาประเมินให้ครบทุกข้อ'); return; }
+        ev[i] = +sel.value;
+      }
+      upsertRecord({ evaluation: ev, suggestion: document.getElementById('suggestion').value.trim() });
+      document.getElementById('evalResult').className = 'result-box pass';
+      document.getElementById('evalResult').innerHTML = `<strong>ส่งแบบประเมินเรียบร้อยแล้ว</strong><br>คะแนนเฉลี่ยความพึงพอใจ: ${avgEval(ev).toFixed(2)}/5 — ขอบคุณสำหรับความคิดเห็น`;
+      renderDashboard();
+    });
+    document.getElementById('resetEvalBtn').addEventListener('click', () => {
+      upsertRecord({ evaluation: null, suggestion: '', certId: '', certDate: '' });
+      renderEvaluation(); renderDashboard(); renderCertificatePage();
+    });
+
+
+    // ==================== CERTIFICATE ====================
+    function ensureCert(rec) {
+      if (eligibleForCert(rec) && !rec.certId) {
+        const d = new Date();
+        const code = 'CT-M4-' + new Date().getFullYear().toString().slice(-2) + '-' +
+          String(rec.studentId || '').replace(/\s/g,'').slice(-6).padStart(6,'0') + '-' +
+          Math.random().toString(36).slice(2,6).toUpperCase();
+        upsertRecord({ certId: code, certDate: d.toLocaleDateString('th-TH', { year:'numeric', month:'long', day:'numeric' }) });
+        return getRecord(currentUser.id);
+      }
+      return rec;
+    }
+    function renderCertificatePage() {
+      let rec = getRecord(currentUser.id);
+      rec = ensureCert(rec);
+      const area = document.getElementById('certificateArea');
+      const eligible = eligibleForCert(rec);
+      if (!eligible) {
+        area.innerHTML = `<div class="empty-state">ยังไม่สามารถออกเกียรติบัตรได้<br><span style="font-size:.9rem">เงื่อนไข: อ่านบทเรียนครบ 3 บท ทำแบบทดสอบหลังเรียนผ่าน 70% และส่งแบบประเมิน</span></div>`;
+        document.getElementById('downloadCertBtn').disabled = true;
+      } else {
+        area.innerHTML = `
+          <div class="cert-preview" id="certPreview">
+            <div class="cert-badge">🏅</div>
+            <h3>เกียรติบัตร</h3>
+            <div class="text-muted">มอบให้เพื่อแสดงว่าได้ผ่านการเรียนรู้รายวิชาเทคโนโลยี (วิทยาการคำนวณ) มัธยมศึกษาปีที่ 4</div>
+            <div class="cert-name">${rec.firstName} ${rec.lastName}</div>
+            <div class="cert-meta">เลขที่ / รหัส: ${rec.studentId} | ${rec.classroom}</div>
+            <div class="cert-meta">คะแนนหลังเรียน ${rec.postScore}/${QUIZ_QUESTIONS.length} (${pct(rec.postScore)}%)</div>
+            <div class="cert-meta">ออกวันที่ ${rec.certDate}</div>
+            <div class="cert-id">รหัสอ้างอิง ${rec.certId}</div>
+            <div style="margin-top:18px;color:#6b7280;font-size:.9rem">ครูผู้สอน นายวิชิต ชวนอยู่</div>
+          </div>`;
+        document.getElementById('downloadCertBtn').disabled = false;
+      }
+
+      document.getElementById('mySummary').innerHTML = `
+        <div class="flex-between" style="padding:10px 0;border-bottom:1px solid #edf2f7"><span>ชื่อ-นามสกุล</span><strong>${rec.firstName} ${rec.lastName}</strong></div>
+        <div class="flex-between" style="padding:10px 0;border-bottom:1px solid #edf2f7"><span>เลขที่ / รหัส</span><strong>${rec.studentId}</strong></div>
+        <div class="flex-between" style="padding:10px 0;border-bottom:1px solid #edf2f7"><span>ห้องเรียน / หน่วยงาน</span><strong>${rec.classroom}</strong></div>
+        <div class="flex-between" style="padding:10px 0;border-bottom:1px solid #edf2f7"><span>บทเรียนที่อ่าน</span><strong>${(rec.lessonRead||[]).length}/${LESSONS.length} บท</strong></div>
+        <div class="flex-between" style="padding:10px 0;border-bottom:1px solid #edf2f7"><span>คะแนนก่อนเรียน</span><strong>${rec.preScore===null?'-':rec.preScore+'/'+QUIZ_QUESTIONS.length}</strong></div>
+        <div class="flex-between" style="padding:10px 0;border-bottom:1px solid #edf2f7"><span>คะแนนหลังเรียน</span><strong class="${pass(rec.postScore)?'text-success':'text-danger'}">${rec.postScore===null?'-':rec.postScore+'/'+QUIZ_QUESTIONS.length+' ('+pct(rec.postScore)+'%)'}</strong></div>
+        <div class="flex-between" style="padding:10px 0;border-bottom:1px solid #edf2f7"><span>คะแนนเกม</span><strong>${rec.gameScore===null?'-':rec.gameScore}</strong></div>
+        <div class="flex-between" style="padding:10px 0;border-bottom:1px solid #edf2f7"><span>ผลประเมิน</span><strong>${rec.evaluation?avgEval(rec.evaluation).toFixed(2)+'/5':'-'}</strong></div>
+        <div class="flex-between" style="padding:10px 0"><span>เกียรติบัตร</span><strong>${rec.certId||'-'}</strong></div>
+      `;
+
+      const adminCard = document.getElementById('adminReportCard');
+      if (currentUser.role !== 'teacher') {
+        adminCard.classList.add('hidden');
+      } else {
+        adminCard.classList.remove('hidden');
+        renderAdminTable();
+        loadRemoteRecords();
+      }
+    }
+    function reportRows() {
+      return state.records.map(r => ({
+        'ชื่อ-นามสกุล': `${r.firstName} ${r.lastName}`,
+        'เลขที่/รหัส': r.studentId,
+        'ห้องเรียน/หน่วยงาน': r.classroom,
+        'บทเรียนที่อ่าน': `${(r.lessonRead||[]).length}/${LESSONS.length}`,
+        'คะแนนก่อนเรียน': r.preScore === null ? '' : `${r.preScore}/${QUIZ_QUESTIONS.length}`,
+        'คะแนนหลังเรียน': r.postScore === null ? '' : `${r.postScore}/${QUIZ_QUESTIONS.length}`,
+        'เปอร์เซ็นต์หลังเรียน': r.postScore === null ? '' : `${pct(r.postScore)}%`,
+        'ผลการเรียน': pass(r.postScore) ? 'ผ่าน' : (r.postScore === null ? 'ยังไม่ทำ' : 'ไม่ผ่าน'),
+        'คะแนนเกม': r.gameScore === null ? '' : r.gameScore,
+        'ผลประเมิน(เฉลี่ย)': r.evaluation ? avgEval(r.evaluation).toFixed(2) : '',
+        'ข้อเสนอแนะ': r.suggestion || '',
+        'รหัสเกียรติบัตร': r.certId || '',
+        'วันที่ออกบัตร': r.certDate || ''
+      }));
+    }
+    function renderAdminTable() {
+      const rows = reportRows();
+      const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      if (!rows.length) {
+        document.getElementById('adminTableWrap').innerHTML = '<div class="empty-state">ยังไม่มีข้อมูลผู้เรียน</div>';
+        return;
+      }
+      const keys = Object.keys(rows[0]);
+      const syncInfo = !CONFIG.GAS_URL ? 'ข้อมูลในเครื่องเท่านั้น'
+        : CONFIG.GAS_SYNC_STATUS ? 'ซิงก์ Google Sheets แล้ว' : 'ยังไม่สามารถยืนยันการซิงก์ Google Sheets';
+      document.getElementById('adminTableWrap').innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr>${keys.map(k=>`<th>${esc(k)}</th>`).join('')}</tr></thead>
+            <tbody>${rows.map(r=>`<tr>${keys.map(k=>`<td>${esc(r[k]||'-')}</td>`).join('')}</tr>`).join('')}</tbody>
+          </table>
+        </div>
+        <div class="text-muted" style="margin-top:10px;font-size:.9rem">จำนวนผู้เรียนทั้งหมด: ${rows.length} คน | ผ่านเกณฑ์: ${rows.filter(r=>r['ผลการเรียน']==='ผ่าน').length} คน | ${syncInfo}</div>
+      `;
+    }
+
+    function pdfCtor() { return (window.jspdf && window.jspdf.jsPDF) || window.jsPDF; }
+
+    function captureToPdf(node, filename, orientation) {
+      const jsPDFCtor = pdfCtor();
+      if (!jsPDFCtor) { alert('ไม่พบไลบรารี PDF กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'); return Promise.resolve(false); }
+      if (!window.html2canvas) { alert('ไม่พบไลบรารี html2canvas กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'); return Promise.resolve(false); }
+      return window.html2canvas(node, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false }).then(function (canvas) {
+        const doc = new jsPDFCtor({ orientation: orientation || 'landscape', unit: 'mm', format: 'a4' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const margin = 6;
+        const drawW = pageW - margin * 2;
+        const drawH = canvas.height * drawW / canvas.width;
+        if (drawH <= pageH - margin * 2) {
+          doc.addImage(canvas.toDataURL('image/png'), 'PNG', margin, margin, drawW, drawH);
+        } else {
+          const sliceH = Math.floor(canvas.width * (pageH - margin * 2) / drawW);
+          let offset = 0;
+          let first = true;
+          while (offset < canvas.height) {
+            const h = Math.min(sliceH, canvas.height - offset);
+            const slice = document.createElement('canvas');
+            slice.width = canvas.width;
+            slice.height = h;
+            slice.getContext('2d').drawImage(canvas, 0, offset, canvas.width, h, 0, 0, canvas.width, h);
+            if (!first) doc.addPage();
+            doc.addImage(slice.toDataURL('image/png'), 'PNG', margin, margin, drawW, h * drawW / canvas.width);
+            offset += h;
+            first = false;
+          }
+        }
+        doc.save(filename);
+        return true;
+      }).catch(function () { alert('สร้างไฟล์ PDF ไม่สำเร็จ'); return false; });
+    }
+
+    function makeCertificateNode(rec) {
+      const node = document.createElement('div');
+      node.style.cssText = 'position:fixed;left:-10000px;top:0;width:1122px;height:794px;box-sizing:border-box;padding:48px;background:#eef2ff;font-family:Sarabun,sans-serif;color:#1f2937;text-align:center;';
+      node.innerHTML = `
+        <div style="height:100%;box-sizing:border-box;border:3px solid #6366f1;border-radius:18px;position:relative;padding:48px;background:#fff;">
+          <div style="position:absolute;inset:16px;border:1px solid #bfdbfe;border-radius:12px;"></div>
+          <div style="width:90px;height:90px;border-radius:50%;margin:0 auto 18px;background:linear-gradient(135deg,#4f46e5,#22d3ee);color:#fff;display:grid;place-items:center;font-size:34px;font-weight:800;">🏅</div>
+          <div style="font-size:22px;font-weight:700;color:#4338ca;letter-spacing:4px;">CERTIFICATE</div>
+          <div style="font-size:30px;font-weight:800;margin:18px 0 6px;">เกียรติบัตร</div>
+          <div style="font-size:20px;color:#6b7280;">มอบให้เพื่อแสดงว่าได้ผ่านการเรียนรู้รายวิชาเทคโนโลยี (วิทยาการคำนวณ) มัธยมศึกษาปีที่ 4</div>
+          <div style="font-size:56px;font-weight:800;margin:28px 0 12px;color:#111827;">${rec.firstName} ${rec.lastName}</div>
+          <div style="font-size:22px;">เลขที่ / รหัส: ${rec.studentId} | ${rec.classroom}</div>
+          <div style="font-size:22px;margin-top:6px;">คะแนนหลังเรียน ${rec.postScore}/${QUIZ_QUESTIONS.length} (${pct(rec.postScore)}%)</div>
+          <div style="font-size:20px;color:#4b5563;margin-top:18px;">ออกวันที่ ${rec.certDate}</div>
+          <div style="display:inline-block;margin-top:14px;padding:8px 18px;border-radius:999px;background:#eef2ff;color:#4338ca;font-size:20px;font-weight:700;">รหัสอ้างอิง ${rec.certId}</div>
+          <div style="position:absolute;bottom:42px;left:0;right:0;font-size:20px;color:#6b7280;">ครูผู้สอน นายวิชิต ชวนอยู่</div>
+        </div>`;
+      return node;
+    }
+
+    function downloadCertificatePDF() {
+      const rec = getRecord(currentUser.id);
+      if (!eligibleForCert(rec)) { alert('ยังไม่ผ่านเกณฑ์สำหรับรับเกียรติบัตร (ต้องอ่านบทเรียนครบ ผ่าน 70% และส่งแบบประเมิน)'); return; }
+      const node = makeCertificateNode(rec);
+      document.body.appendChild(node);
+      captureToPdf(node, `เกียรติบัตร_${rec.firstName}_${rec.studentId}.pdf`, 'landscape').finally(() => node.remove());
+    }
+    document.getElementById('downloadCertBtn').addEventListener('click', downloadCertificatePDF);
+
+    // ==================== EXPORT ====================
+    function exportCSV() {
+      const rows = reportRows();
+      if (!rows.length) { alert('ยังไม่มีข้อมูลผู้เรียนสำหรับส่งออก'); return; }
+      const keys = Object.keys(rows[0] || {});
+      const esc = v => `"${String(v==null?'':v).replace(/"/g,'""')}"`;
+      const csv = '\uFEFF' + [keys.map(esc).join(','), ...rows.map(r => keys.map(k=>esc(r[k])).join(','))].join('\r\n');
+      downloadBlob(csv, 'รายงานผลการเรียนรู้.csv', 'text/csv;charset=utf-8');
+    }
+    function exportXLSX() {
+      if (!window.XLSX) { alert('ไม่พบไลบรารี Excel กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'); return; }
+      const rows = reportRows();
+      if (!rows.length) { alert('ยังไม่มีข้อมูลผู้เรียนสำหรับส่งออก'); return; }
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws['!cols'] = Object.keys(rows[0]||{}).map(()=>({wch:20}));
+      XLSX.utils.book_append_sheet(wb, ws, 'รายงานผลการเรียนรู้');
+      XLSX.writeFile(wb, 'รายงานผลการเรียนรู้.xlsx');
+    }
+    function makeReportNode() {
+      const rows = reportRows();
+      const node = document.createElement('div');
+      node.style.cssText = 'position:fixed;left:-10000px;top:0;width:2400px;box-sizing:border-box;padding:36px;background:#fff;font-family:Sarabun,sans-serif;color:#1f2937;';
+      const title = document.createElement('div');
+      title.style.cssText = 'font-size:32px;font-weight:800;color:#4338ca;margin-bottom:6px;';
+      title.textContent = 'รายงานผลการเรียนรู้ วิทยาการคำนวณ ม.4';
+      const sub = document.createElement('div');
+      sub.style.cssText = 'font-size:20px;color:#6b7280;margin-bottom:20px;';
+      sub.textContent = `ครูผู้สอน นายวิชิต ชวนอยู่ | วันที่ ${new Date().toLocaleDateString('th-TH')} | จำนวน ${rows.length} คน`;
+      node.appendChild(title); node.appendChild(sub);
+      const table = document.createElement('table');
+      table.style.cssText = 'width:100%;border-collapse:collapse;font-size:17px;';
+      const keys = Object.keys(rows[0] || {});
+      const thead = document.createElement('thead');
+      const htr = document.createElement('tr');
+      keys.forEach(k => {
+        const th = document.createElement('th');
+        th.textContent = k;
+        th.style.cssText = 'background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;padding:10px;text-align:left;white-space:nowrap;';
+        htr.appendChild(th);
+      });
+      thead.appendChild(htr); table.appendChild(thead);
+      const tbody = document.createElement('tbody');
+      rows.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        keys.forEach(k => {
+          const td = document.createElement('td');
+          td.textContent = r[k] || '-';
+          td.style.cssText = `border:1px solid #e5e7eb;padding:9px;${idx%2?'background:#f8fafc;':''}`;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody); node.appendChild(table);
+      return node;
+    }
+    function exportPDF() {
+      const rows = reportRows();
+      if (!rows.length) { alert('ยังไม่มีข้อมูลผู้เรียนสำหรับส่งออก'); return; }
+      const node = makeReportNode();
+      document.body.appendChild(node);
+      captureToPdf(node, 'รายงานผลการเรียนรู้.pdf', 'landscape').finally(() => node.remove());
+    }
+    function downloadBlob(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    }
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+    document.getElementById('exportXlsxBtn').addEventListener('click', exportXLSX);
+    document.getElementById('exportPdfBtn').addEventListener('click', exportPDF);
+
+    // ==================== INIT ====================
+    window.navigateTo = navigateTo;
+    window.selectLesson = selectLesson;
+    window.markLessonRead = markLessonRead;
+    window.showExplanations = showExplanations;
+    tryRestoreSession();
+  </script>
+</body>
+</html>
